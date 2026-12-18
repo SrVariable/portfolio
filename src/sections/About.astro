@@ -2,17 +2,16 @@
 import SectionTitle from "../components/SectionTitle.astro"
 ---
 
-<section id="about" class="mx-auto mb-24 w-full max-w-4xl scroll-mt-24 px-4 md:mb-48">
-  <SectionTitle>🦔 Sobre mí 🦔</SectionTitle>
-  <div class="flex flex-col items-center gap-8 md:flex-row md:gap-12">
-    <img
-      class="w-54 shrink-0 rounded-xl object-cover ring-1 ring-line-strong
-             transition-transform duration-300 hover:-rotate-2 sm:w-64 md:w-56"
-      src="/images/me.webp"
-      alt="The face of SrVariable"
-      loading="lazy"
-    />
-    <div class="flex flex-col gap-4 leading-relaxed text-fg-muted text-pretty">
+<section id="about" class="mx-auto mb-28 w-full max-w-5xl scroll-mt-24 px-6 md:mb-44">
+  <SectionTitle>Sobre mí</SectionTitle>
+  <div class="grid gap-12 md:grid-cols-12 md:gap-16">
+    <figure class="group justify-self-center md:col-span-4 md:justify-self-start">
+      <div class="frame w-56 -rotate-2 overflow-hidden transition-[rotate] duration-300 group-hover:rotate-0 sm:w-64 md:w-full">
+        <img class="w-full object-cover" src="/images/me.webp" alt="The face of SrVariable" loading="lazy" />
+      </div>
+      <figcaption class="kicker mt-6">🦔 SrVariable</figcaption>
+    </figure>
+    <div class="flex flex-col gap-5 leading-relaxed text-fg-muted text-pretty md:col-span-8">
       <p>
         Mi nombre es Rojohn, me llaman de muchas maneras, pero me conocen como
         <strong class="font-semibold text-accent-soft"> SrVariable</strong>.
@@ -30,10 +29,11 @@ import SectionTitle from "../components/SectionTitle.astro"
       </p>
       <p>
         Soy muy curioso, razón principal por la cual estoy siempre aprendiendo cosas nuevas. Esto me permite obtener conocimiento
-        que puedo compartir luego. Uno de mis objetivos es
-        <strong class="font-semibold text-accent-soft"> aprender lo suficiente como para entender
-        que hay mucho que aprender</strong>.
+        que puedo compartir luego. Uno de mis objetivos es:
       </p>
+      <blockquote class="mt-2 border-l-2 border-accent pl-6 text-2xl leading-snug font-bold tracking-tight text-fg text-balance sm:text-3xl">
+        Aprender lo suficiente como para entender que hay mucho que aprender.
+      </blockquote>
     </div>
   </div>
 </section>
