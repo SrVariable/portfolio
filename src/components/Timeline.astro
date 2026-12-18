@@ -1,0 +1,45 @@
+---
+interface Item {
+  title: string;
+  subtitle: string;
+  duration: string;
+  description: string;
+}
+
+interface Props {
+  items: Item[];
+}
+
+const { items } = Astro.props;
+---
+
+<ol>
+  {
+    items.map(({ title, subtitle, duration, description }) => (
+      <li class="timeline-item">
+        <p class="kicker md:pt-1 md:text-right">
+          {/* Split here so the break always falls between start and end, never mid-date */}
+          {(() => {
+            const [start, end] = duration.split(" - ");
+            return (
+              <>
+                <span>{start}</span>
+                {end && (
+                  <>
+                    <span class="md:hidden"> – </span>
+                    <span class="md:block">{end}</span>
+                  </>
+                )}
+              </>
+            );
+          })()}
+        </p>
+        <div>
+          <h3 class="text-xl font-bold tracking-tight text-fg">{title}</h3>
+          <p class="mt-1 text-sm text-accent-soft">{subtitle}</p>
+          <p class="mt-4 max-w-2xl leading-relaxed text-fg-muted text-pretty">{description}</p>
+        </div>
+      </li>
+    ))
+  }
+</ol>

@@ -2,11 +2,12 @@
 import Layout from "../layouts/Layout.astro";
 ---
 
-<Layout title="Página no encontrada · SrVariable">
+<Layout title="Página no encontrada · SrVariable" showFooter={false}>
   <section
-    class="flex min-h-[70vh] flex-col items-center justify-center px-4 text-center"
+    class="flex min-h-dvh flex-col items-center justify-center px-4 py-16 text-center"
   >
-    <p class="mb-4 text-7xl font-bold tracking-tight text-accent">404</p>
+    <p class="kicker mb-4">Error</p>
+    <p class="mb-6 font-mono text-accent text-8xl font-bold sm:text-9xl">404</p>
     <h1 class="mb-4 text-3xl font-semibold tracking-tight text-fg">
       Página no encontrada
     </h1>
@@ -15,9 +16,7 @@ import Layout from "../layouts/Layout.astro";
     </p>
     <a
       href="/"
-      class="rounded-lg border border-line bg-surface/50 px-6 py-2.5 text-sm
-             text-fg-muted transition-colors duration-200
-             hover:border-accent-deep hover:bg-surface-hover hover:text-fg"
+      class="btn btn-primary"
     >
       Ir al inicio
     </a>
