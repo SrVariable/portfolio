@@ -63,24 +63,6 @@ body {
   outline: none;
 }
 
-/* Layout guides instead of glow blobs: the page reads as a printed spec sheet */
-.site-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: -10;
-  pointer-events: none;
-  background: radial-gradient(40rem 28rem at 0% 0%, #9c27362e, transparent 70%);
-}
-
-.site-backdrop::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  margin-inline: auto;
-  max-width: 64rem;
-  border-inline: 1px dashed color-mix(in oklab, var(--color-line) 70%, transparent);
-}
-
 @layer components {
   .kicker {
     font-family: var(--font-mono);
@@ -223,7 +205,6 @@ body {
   transition: color 200ms ease;
 }
 
-/* Shifted left so the text stays flush with the content edge despite the link padding */
 .nav-logo {
   margin-left: -0.75rem;
   font-family: var(--font-mono);

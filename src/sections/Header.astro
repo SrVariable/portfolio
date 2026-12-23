@@ -79,7 +79,6 @@ const NAV = [
             activeLink.offsetLeft - navbar.clientWidth / 2 + activeLink.clientWidth / 2;
           navbar.scrollTo({ left: offset, behavior: 'smooth' });
         } else {
-          // The logo lives outside #navbar, so bring the list back to its start
           navbar.scrollTo({ left: 0, behavior: 'smooth' });
         }
 
