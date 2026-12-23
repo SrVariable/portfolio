@@ -5,14 +5,12 @@
     role="dialog"
     aria-modal="true"
     aria-label="Terminal"
-    class="relative w-full max-w-2xl rounded-xl border border-line-strong bg-ink-soft/90 shadow-2xl shadow-black/60 backdrop-blur-md font-mono pointer-events-none select-none"
+    class="relative w-full max-w-2xl border border-line-strong bg-ink-soft font-mono pointer-events-none select-none"
   >
-    <!-- Title bar -->
-    <div class="flex items-center gap-2 rounded-t-xl border-b border-line bg-surface/80 px-4 py-2.5">
+    <div class="flex items-center gap-2 border-b border-line bg-surface/80 px-4 py-2.5">
       <span class="ml-2 text-xs text-fg-subtle">Terminal</span>
     </div>
 
-    <!-- Output log -->
     <div id="terminal-log" class="h-80 overflow-y-auto px-4 py-3 text-sm text-fg-muted">
       <div id="terminal-output"></div>
       <div id="terminal-current-line" class="text-fg">

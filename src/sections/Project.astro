@@ -4,12 +4,12 @@ import ProjectCard from "../components/ProjectCard.astro"
 import SectionTitle from "../components/SectionTitle.astro";
 ---
 
-<section id="projects" class="mx-auto mb-24 w-full max-w-4xl scroll-mt-24 px-4 md:mb-48">
-  <SectionTitle>🌊 Proyectos 🌊</SectionTitle>
-  <div class="flex flex-col gap-6">
+<section id="projects" class="mx-auto mb-28 w-full max-w-5xl scroll-mt-24 px-6 md:mb-44">
+  <SectionTitle>Proyectos</SectionTitle>
+  <div class="flex flex-col">
     {
-      PROJECTS.map((project) => (
-        <ProjectCard project={project} />
+      PROJECTS.map((project, i) => (
+        <ProjectCard project={project} reverse={i % 2 === 1} />
       ))
     }
   </div>

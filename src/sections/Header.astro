@@ -1,34 +1,69 @@
-<header class="fixed inset-x-0 top-4 z-50 px-4">
-  <nav
-    class="mx-auto w-fit max-w-full rounded-full border border-line bg-ink-soft/70 p-1 shadow-lg shadow-black/40 backdrop-blur-md"
-  >
-    <ul id="navbar" class="no-scrollbar flex items-center gap-1 overflow-x-auto text-nowrap">
-      <li>
-        <a href="/#projects" data-section="projects" class="nav-link">Proyectos</a>
-      </li>
-      <li>
-        <a href="/#experience" data-section="experience" class="nav-link">Experiencia</a>
-      </li>
-      <li>
-        <a href="/#education" data-section="education" class="nav-link">Educación</a>
-      </li>
-      <li>
-        <a href="/#about" data-section="about" class="nav-link">Sobre mí</a>
-      </li>
-    </ul>
-  </nav>
-  <script>
-    const sections = [...document.querySelectorAll('section[id]')];
-    const navLinks = document.querySelectorAll<HTMLAnchorElement>('#navbar a');
-    const navbar = document.getElementById('navbar');
+---
+const NAV = [
+  { id: "projects", label: "Proyectos" },
+  { id: "experience", label: "Experiencia" },
+  { id: "education", label: "Educación" },
+  { id: "about", label: "Sobre mí" },
+];
+---
 
-    if (sections.length > 0 && navbar) {
-      window.addEventListener('scroll', () => {
+<header class="fixed inset-x-0 top-0 z-50 border-b border-line bg-ink/85 backdrop-blur-md">
+  <div class="relative mx-auto flex h-14 max-w-5xl items-center gap-4 px-6">
+    <a href="/#hero" data-section="hero" class="nav-link nav-logo shrink-0" aria-label="Inicio">
+      srvariable
+    </a>
+    <nav class="ml-auto min-w-0">
+      <ul id="navbar" class="no-scrollbar relative flex items-center overflow-x-auto text-nowrap">
+        {
+          NAV.map(({ id, label }) => (
+            <li>
+              <a href={`/#${id}`} data-section={id} class="nav-link">
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <span id="nav-indicator" class="nav-indicator" aria-hidden="true"></span>
+  </div>
+  <script>
+    const sections = [...document.querySelectorAll<HTMLElement>('section[id]')];
+    const navLinks = document.querySelectorAll<HTMLAnchorElement>('header a[data-section]');
+    const navbar = document.getElementById('navbar');
+    const indicator = document.getElementById('nav-indicator');
+    const bar = indicator?.parentElement;
+
+    if (sections.length > 0 && navbar && indicator && bar) {
+      let activeLink: HTMLAnchorElement | null = null;
+
+      // One shared indicator slides between links instead of each link drawing its own,
+      // so moving between sections reads as a single continuous motion.
+      const placeIndicator = () => {
+        if (!activeLink) return;
+        const barRect = bar.getBoundingClientRect();
+        const linkRect = activeLink.getBoundingClientRect();
+        const inset = parseFloat(getComputedStyle(activeLink).paddingLeft);
+        let left = linkRect.left + inset;
+        let right = linkRect.right - inset;
+
+        // Links inside the scrollable list can be partly hidden; keep the bar within its visible area
+        if (navbar.contains(activeLink)) {
+          const navRect = navbar.getBoundingClientRect();
+          left = Math.max(left, navRect.left);
+          right = Math.min(right, navRect.right);
+        }
+
+        indicator.style.translate = `${left - barRect.left}px 0`;
+        indicator.style.width = `${Math.max(right - left, 0)}px`;
+      };
+
+      const update = () => {
         const scrollPos = window.scrollY + window.innerHeight / 3;
 
         let currentId = sections[0].id;
         for (const section of sections) {
-          if ((section as HTMLElement).offsetTop <= scrollPos) {
+          if (section.offsetTop <= scrollPos) {
             currentId = section.id;
           }
         }
@@ -37,12 +72,99 @@
           link.classList.toggle('is-active', link.dataset.section === currentId);
         });
 
-        const activeLink = navbar.querySelector<HTMLAnchorElement>(`a[data-section="${currentId}"]`);
-        if (activeLink) {
+        activeLink = document.querySelector<HTMLAnchorElement>(`header a[data-section="${currentId}"]`);
+
+        if (activeLink && navbar.contains(activeLink)) {
           const offset =
             activeLink.offsetLeft - navbar.clientWidth / 2 + activeLink.clientWidth / 2;
           navbar.scrollTo({ left: offset, behavior: 'smooth' });
+        } else {
+          navbar.scrollTo({ left: 0, behavior: 'smooth' });
         }
+
+        placeIndicator();
+      };
+
+      update();
+      // Enable the slide only after the first placement, so it doesn't sweep in from the left on load
+      requestAnimationFrame(() => indicator.classList.add('is-ready'));
+
+      window.addEventListener('scroll', update);
+      window.addEventListener('resize', placeIndicator);
+      navbar.addEventListener('scroll', placeIndicator);
+      document.fonts.ready.then(placeIndicator);
+
+      // The browser's own smooth scroll is cancelled by any pointer press, including the very
+      // click that would continue it, so repeated clicks restarted it from rest in small hops.
+      // Animating the page scroll by hand keeps the travel under our control.
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
+      const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+
+      let travel: { id: string; fromY: number; toY: number; start: number; duration: number } | null =
+        null;
+      let frame = 0;
+
+      const targetY = (target: HTMLElement) => {
+        // Respect scroll-mt-* so the section doesn't end up under the fixed header
+        const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+        const maxY = document.documentElement.scrollHeight - window.innerHeight;
+        return clamp(target.getBoundingClientRect().top + window.scrollY - margin, 0, maxY);
+      };
+
+      const step = (now: number) => {
+        if (!travel) {
+          frame = 0;
+          return;
+        }
+        // The frame timestamp can predate the click that started the travel
+        const t = clamp((now - travel.start) / travel.duration, 0, 1);
+        // 'instant' overrides html { scroll-behavior: smooth }, which would otherwise animate each step
+        window.scrollTo({
+          top: travel.fromY + (travel.toY - travel.fromY) * easeInOutCubic(t),
+          behavior: 'instant',
+        });
+        if (t < 1) {
+          frame = requestAnimationFrame(step);
+        } else {
+          travel = null;
+          frame = 0;
+        }
+      };
+
+      // Hand control back as soon as the user scrolls on their own
+      const cancelTravel = () => (travel = null);
+      const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+      window.addEventListener('wheel', cancelTravel, { passive: true });
+      // touchmove rather than touchstart: tapping a nav link must not cancel its own travel
+      window.addEventListener('touchmove', cancelTravel, { passive: true });
+      window.addEventListener('keydown', (event) => {
+        if (SCROLL_KEYS.has(event.key)) cancelTravel();
+      });
+
+      navLinks.forEach((link) => {
+        const target = document.getElementById(link.dataset.section ?? '');
+        if (!target) return;
+
+        link.addEventListener('click', (event) => {
+          event.preventDefault();
+          if (travel?.id === target.id) return;
+
+          history.replaceState(null, '', `#${target.id}`);
+          const toY = targetY(target);
+
+          if (reduceMotion.matches) {
+            travel = null;
+            window.scrollTo({ top: toY, behavior: 'instant' });
+            return;
+          }
+
+          const fromY = window.scrollY;
+          // Longer jumps take longer, within bounds, so neither short nor long ones feel off
+          const duration = clamp(Math.abs(toY - fromY) / 3, 300, 900);
+          travel = { id: target.id, fromY, toY, start: performance.now(), duration };
+          if (!frame) frame = requestAnimationFrame(step);
+        });
       });
     }
   </script>

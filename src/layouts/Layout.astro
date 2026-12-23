@@ -6,9 +6,10 @@ import Terminal from "../components/terminal/Terminal.astro";
 
 interface Props {
   title?: string;
+  showFooter?: boolean;
 }
 
-const { title = "SrVariable Portfolio" } = Astro.props;
+const { title = "SrVariable Portfolio", showFooter = true } = Astro.props;
 ---
 
 <!doctype html>
@@ -18,16 +19,15 @@ const { title = "SrVariable Portfolio" } = Astro.props;
     <meta name="viewport" content="width=device-width" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content="Astro" />
-    <meta name="theme-color" content="#0e0a0c" />
+    <meta name="theme-color" content="#222222" />
     <title>{title}</title>
   </head>
   <body class="min-h-screen bg-ink text-fg">
-    <div class="site-backdrop" aria-hidden="true"></div>
     <Header />
     <main>
       <slot />
     </main>
-    <Footer />
+    {showFooter && <Footer />}
     <Terminal />
   </body>
 </html>
